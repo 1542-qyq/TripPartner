@@ -1986,4 +1986,6 @@ def inject_globals():
 # 4. 管理后台访问：http://127.0.0.1:5000/admin?key=admin123
 # 5. 默认测试账号：admin / admin123
 if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0', port=5000)
+    port = int(os.environ.get('PORT', 5000))
+    debug = os.environ.get('FLASK_DEBUG', 'False').lower() == 'true'
+    app.run(debug=debug, host='0.0.0.0', port=port)
