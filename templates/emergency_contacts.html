@@ -3,7 +3,8 @@
 {% block title %}紧急联系人 - {{ site_name }}{% endblock %}
 
 {% block content %}
-<section class="page-header">
+<section class="page-header page-header-image" style="background-image: url('{{ url_for('static', filename='images/landscape8.jpg') }}');">
+    <div class="page-header-overlay"></div>
     <div class="container">
         <h1 class="page-title">紧急联系人</h1>
         <p class="page-subtitle">绑定紧急联系人，行程信息将自动同步</p>
@@ -87,7 +88,7 @@
                                 <span style="font-size: 12px; color: #888;">{{ sync.created_at }}</span>
                             </div>
                             <div style="font-size: 14px; color: #666; margin-bottom: 4px;">
-                                📍 {{ sync.trip_destination }} | 📅 {{ sync.trip_date }}
+                                {{ sync.trip_destination }} | {{ sync.trip_date }}
                             </div>
                             <div style="font-size: 13px; color: #888;">
                                 已同步给：{{ sync.contact_name }}（{{ sync.sync_method }}）

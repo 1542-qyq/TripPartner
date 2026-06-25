@@ -6,7 +6,7 @@ from urllib.parse import quote
 
 # 初始化 Flask 应用
 app = Flask(__name__)
-app.secret_key = os.environ.get('SECRET_KEY', 'trippartner_secret_key_2024')
+app.secret_key = 'trippartner_secret_key_2024'
 
 # 数据文件路径
 DATA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data.json')
@@ -218,6 +218,7 @@ def get_user_likes(user_id):
         trip = get_trip_by_id(like['trip_id'])
         if trip:
             trip['liked_at'] = like['created_at']
+            recalc_trip_people(trip)
             trip['status_info'] = get_status_info(trip['status'])
             trip['image_url'] = get_image_url(trip.get('image_prompt', ''), "landscape_16_9")
             ensure_trip_creator(trip)
@@ -235,6 +236,7 @@ def get_user_favorites(user_id):
         trip = get_trip_by_id(fav['trip_id'])
         if trip:
             trip['favorited_at'] = fav['created_at']
+            recalc_trip_people(trip)
             trip['status_info'] = get_status_info(trip['status'])
             trip['image_url'] = get_image_url(trip.get('image_prompt', ''), "landscape_16_9")
             ensure_trip_creator(trip)
@@ -302,25 +304,34 @@ def get_user_reviews(user_id):
 def can_review(from_user_id, to_user_id, trip_id):
     """检查是否可以评价对方"""
     data = load_data()
-    # 检查是否已评价过
     for r in data.get('reviews', []):
         if r['from_user_id'] == from_user_id and r['to_user_id'] == to_user_id and r['trip_id'] == trip_id:
             return False
-    # 检查行程是否已结束
     trip = get_trip_by_id(trip_id)
     if not trip or trip['status'] != 'ended':
         return False
-    # 检查双方是否都参与了该行程
-    is_creator = trip.get('creator_id') == from_user_id
-    is_applicant = any(a.get('name') for a in trip.get('applications', []))
-    # 简化：只要用户是行程创建者或报名被确认，且对方是另一方
-    from_in_trip = trip.get('creator_id') == from_user_id
-    to_in_trip = trip.get('creator_id') == to_user_id
-    if not from_in_trip and not to_in_trip:
-        # 检查报名列表
-        for a in trip.get('applications', []):
-            pass
-    return True
+    from_user = None
+    to_user = None
+    for u in data.get('users', []):
+        if u['id'] == from_user_id:
+            from_user = u
+        if u['id'] == to_user_id:
+            to_user = u
+    if not from_user or not to_user:
+        return False
+    from_is_creator = trip.get('creator_id') == from_user_id
+    from_is_confirmed = any(
+        a.get('status') == 'confirmed' and a.get('name') == from_user['username']
+        for a in trip.get('applications', [])
+    )
+    to_is_creator = trip.get('creator_id') == to_user_id
+    to_is_confirmed = any(
+        a.get('status') == 'confirmed' and a.get('name') == to_user['username']
+        for a in trip.get('applications', [])
+    )
+    from_in_trip = from_is_creator or from_is_confirmed
+    to_in_trip = to_is_creator or to_is_confirmed
+    return from_in_trip and to_in_trip
 
 
 def create_review(from_user_id, to_user_id, trip_id, rating, comment):
@@ -619,6 +630,7 @@ def index():
     latest_trips = sorted_trips[:3]
     # 给每条行程添加状态显示信息和图片
     for trip in latest_trips:
+        recalc_trip_people(trip)
         trip['status_info'] = get_status_info(trip['status'])
         trip['image_url'] = get_image_url(trip.get('image_prompt', ''), "landscape_16_9")
         ensure_trip_creator(trip)
@@ -657,6 +669,7 @@ def trip_list():
 
     # 给每条行程添加状态显示信息和图片
     for trip in trips:
+        recalc_trip_people(trip)
         trip['status_info'] = get_status_info(trip['status'])
         trip['image_url'] = get_image_url(trip.get('image_prompt', ''), "landscape_16_9")
         ensure_trip_creator(trip)
@@ -677,6 +690,7 @@ def trip_detail(trip_id):
     trip['likes_count'] = get_trip_likes_count(trip_id)
     trip['favorites_count'] = get_trip_favorites_count(trip_id)
     ensure_trip_creator(trip)
+    recalc_trip_people(trip)
 
     # 计算已确认报名人数
     confirmed_count = len([a for a in trip.get('applications', []) if a.get('status') == 'confirmed'])
@@ -1076,7 +1090,7 @@ def admin_delete_trip(trip_id):
 
 @app.route('/admin/report/<int:report_id>/status', methods=['POST'])
 def admin_update_report_status(report_id):
-    """管理员处理举报 - 仅更新状态"""
+    """管理员处理举报"""
     if not session.get('is_admin') or session.get('username') != 'admin':
         return jsonify({'success': False, 'message': '请先登录管理员账号'}), 403
 
@@ -1085,6 +1099,19 @@ def admin_update_report_status(report_id):
         return jsonify({'success': False, 'message': '无效状态'}), 400
 
     data = load_data()
+
+    # 驳回举报时删除举报记录
+    if new_status == 'rejected':
+        original_len = len(data.get('reports', []))
+        data['reports'] = [r for r in data.get('reports', []) if r['id'] != report_id]
+        if len(data['reports']) < original_len:
+            save_data(data)
+            flash('举报已驳回并删除', 'success')
+        else:
+            flash('举报记录不存在', 'error')
+        return redirect(url_for('admin'))
+
+    # 其他状态更新
     for r in data.get('reports', []):
         if r['id'] == report_id:
             r['status'] = new_status
@@ -1136,6 +1163,85 @@ def admin_ban_user(user_id):
     return redirect(url_for('admin'))
 
 
+@app.route('/admin/user/<int:user_id>/unban', methods=['POST'])
+def admin_unban_user(user_id):
+    """管理员解除用户拉黑"""
+    if not session.get('is_admin') or session.get('username') != 'admin':
+        return jsonify({'success': False, 'message': '请先登录管理员账号'}), 403
+
+    data = load_data()
+
+    user = None
+    for u in data.get('users', []):
+        if u['id'] == user_id:
+            user = u
+            break
+
+    if not user:
+        flash('用户不存在', 'error')
+        return redirect(url_for('admin'))
+
+    user['is_banned'] = False
+    if 'banned_at' in user:
+        del user['banned_at']
+
+    save_data(data)
+    flash(f'用户「{user["username"]}」已解除拉黑', 'success')
+    return redirect(url_for('admin'))
+
+
+@app.route('/admin/user/<int:user_id>/detail')
+def admin_user_detail(user_id):
+    """管理员查看用户详情"""
+    if not session.get('is_admin') or session.get('username') != 'admin':
+        flash('请先登录管理员账号', 'error')
+        return redirect(url_for('admin_login'))
+
+    data = load_data()
+    user = None
+    for u in data.get('users', []):
+        if u['id'] == user_id:
+            user = u
+            break
+
+    if not user:
+        flash('用户不存在', 'error')
+        return redirect(url_for('admin'))
+
+    # 获取用户的行程
+    user_trips = [t for t in data['trips'] if t.get('creator_id') == user_id]
+    for trip in user_trips:
+        recalc_trip_people(trip)
+        trip['status_info'] = get_status_info(trip['status'])
+        trip['image_url'] = get_image_url(trip.get('image_prompt', ''), "landscape_16_9")
+        ensure_trip_creator(trip)
+
+    # 获取用户的举报记录（被举报）
+    user_reports = [r for r in data.get('reports', []) if r.get('to_user_id') == user_id]
+    # 获取用户发起的举报（作为举报人）
+    initiated_reports = [r for r in data.get('reports', []) if r.get('from_user_id') == user_id]
+    report_types = {
+        'spam': '垃圾信息',
+        'harassment': '骚扰他人',
+        'fraud': '欺诈行为',
+        'inappropriate': '不当内容',
+        'other': '其他'
+    }
+    for r in user_reports:
+        r['type_label'] = report_types.get(r.get('type', ''), r.get('type', ''))
+    for r in initiated_reports:
+        r['type_label'] = report_types.get(r.get('type', ''), r.get('type', ''))
+
+    # 获取用户收到的评价
+    reviews = get_user_reviews(user_id)
+    credit_score = get_user_credit_score(user_id)
+    credit_level = get_credit_level(credit_score)
+
+    return render_template('admin_user_detail.html', user=user, trips=user_trips,
+                           reports=user_reports, initiated_reports=initiated_reports,
+                           reviews=reviews, credit_score=credit_score, credit_level=credit_level)
+
+
 @app.route('/my_trips')
 def my_trips():
     """我的行程页面 - 显示当前登录用户创建的所有行程"""
@@ -1149,6 +1255,7 @@ def my_trips():
     my_trips_list = sorted(my_trips_list, key=lambda x: x['date'], reverse=True)
 
     for trip in my_trips_list:
+        recalc_trip_people(trip)
         trip['status_info'] = get_status_info(trip['status'])
         trip['image_url'] = get_image_url(trip.get('image_prompt', ''), "landscape_16_9")
         ensure_trip_creator(trip)
@@ -1380,6 +1487,10 @@ def profile():
 
 def recalc_trip_people(trip):
     """重新计算行程的已确认人数"""
+    # 检查行程是否过期
+    today = datetime.now().strftime('%Y-%m-%d')
+    if trip.get('date') and trip['date'] < today and trip.get('status') != 'ended':
+        trip['status'] = 'ended'
     confirmed = len([a for a in trip.get('applications', []) if a.get('status') == 'confirmed'])
     trip['current_people'] = confirmed + 1
     if trip['current_people'] >= trip['people_needed']:
@@ -1426,6 +1537,16 @@ def confirm_application(trip_id, app_index):
     recalc_trip_people(trip)
     became_full = trip['status'] == 'full'
     save_data(data)
+
+    # 给报名者同步行程信息到紧急联系人
+    data = load_data()
+    applicant_user = None
+    for u in data.get('users', []):
+        if u['username'] == app.get('name'):
+            applicant_user = u
+            break
+    if applicant_user:
+        sync_trip_to_emergency_contacts(applicant_user['id'], trip)
 
     # 发送满员通知
     if became_full:
@@ -1590,6 +1711,7 @@ def organizer(user_id):
     user_trips = sorted(user_trips, key=lambda x: x['date'], reverse=True)
 
     for trip in user_trips:
+        recalc_trip_people(trip)
         trip['status_info'] = get_status_info(trip['status'])
         trip['image_url'] = get_image_url(trip.get('image_prompt', ''), "landscape_16_9")
         ensure_trip_creator(trip)
@@ -1642,6 +1764,10 @@ def review_user(trip_id, to_user_id):
 
     if trip['status'] != 'ended':
         flash('只有已结束的行程才能评价', 'error')
+        return redirect(url_for('trip_detail', trip_id=trip_id))
+
+    if not can_review(current_user['id'], to_user_id, trip_id):
+        flash('只有参与该行程的用户才能互相评价', 'error')
         return redirect(url_for('trip_detail', trip_id=trip_id))
 
     # 检查是否已评价过
@@ -1860,6 +1986,4 @@ def inject_globals():
 # 4. 管理后台访问：http://127.0.0.1:5000/admin?key=admin123
 # 5. 默认测试账号：admin / admin123
 if __name__ == '__main__':
-    port = int(os.environ.get('PORT', 5000))
-    debug = os.environ.get('FLASK_DEBUG', '0') == '1'
-    app.run(debug=debug, host='0.0.0.0', port=port)
+    app.run(debug=True, host='0.0.0.0', port=5000)

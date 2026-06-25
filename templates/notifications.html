@@ -3,7 +3,8 @@
 {% block title %}消息通知 - {{ site_name }}{% endblock %}
 
 {% block content %}
-<section class="page-header">
+<section class="page-header page-header-image" style="background-image: url('{{ url_for('static', filename='images/landscape4.jpg') }}');">
+    <div class="page-header-overlay"></div>
     <div class="container">
         <h1 class="page-title">消息通知</h1>
         <p class="page-subtitle">查看与你的行程相关的所有动态</p>
@@ -64,7 +65,7 @@
                 </div>
                 {% else %}
                 <div class="empty-state">
-                    <div class="empty-icon">🔔</div>
+                    <div class="empty-icon"></div>
                     <h3 class="empty-title">暂无通知</h3>
                     <p class="empty-desc">当有人报名你的行程或行程状态变更时，你会在这里收到通知</p>
                     <a href="{{ url_for('trip_list') }}" class="btn-primary">去探索行程</a>
@@ -91,8 +92,8 @@
                                 <h3 class="record-trip-title">{{ trip.title }}</h3>
                             </a>
                             <div class="record-trip-meta">
-                                <span>📍 {{ trip.destination }}</span>
-                                <span>📅 {{ trip.date }}</span>
+                                <span>{{ trip.destination }}</span>
+                                <span>{{ trip.date }}</span>
                             </div>
                             <div class="record-trip-time">点赞于 {{ trip.liked_at }}</div>
                         </div>
@@ -101,7 +102,7 @@
                 </div>
                 {% else %}
                 <div class="empty-state">
-                    <div class="empty-icon">❤️</div>
+                    <div class="empty-icon"></div>
                     <h3 class="empty-title">还没有点赞过任何行程</h3>
                     <p class="empty-desc">看到喜欢的行程就点个赞吧，好内容值得被认可</p>
                     <a href="{{ url_for('trip_list') }}" class="btn-primary">去发现好行程</a>
@@ -128,8 +129,8 @@
                                 <h3 class="record-trip-title">{{ trip.title }}</h3>
                             </a>
                             <div class="record-trip-meta">
-                                <span>📍 {{ trip.destination }}</span>
-                                <span>📅 {{ trip.date }}</span>
+                                <span>{{ trip.destination }}</span>
+                                <span>{{ trip.date }}</span>
                             </div>
                             <div class="record-trip-time">收藏于 {{ trip.favorited_at }}</div>
                         </div>

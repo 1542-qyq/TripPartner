@@ -3,7 +3,8 @@
 {% block title %}查询报名状态 - {{ site_name }}{% endblock %}
 
 {% block content %}
-<section class="page-header">
+<section class="page-header page-header-image" style="background-image: url('{{ url_for('static', filename='images/landscape7.jpg') }}');">
+    <div class="page-header-overlay"></div>
     <div class="container">
         <h1 class="page-title">查询报名状态</h1>
         <p class="page-subtitle">输入你的姓名，查看报名行程的处理状态</p>
@@ -32,8 +33,8 @@
                         <div class="check-result-trip">
                             <div class="check-result-trip-title">{{ item.trip.title }}</div>
                             <div class="check-result-trip-meta">
-                                <span>📍 {{ item.trip.destination }}</span>
-                                <span>📅 {{ item.trip.date }}</span>
+                                <span>{{ item.trip.destination }}</span>
+                                <span>{{ item.trip.date }}</span>
                                 <span class="status-pill status-{{ item.trip.status_info.color }}">{{ item.trip.status_info.label }}</span>
                             </div>
                         </div>

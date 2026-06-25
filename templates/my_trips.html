@@ -3,7 +3,8 @@
 {% block title %}我的行程 - {{ site_name }}{% endblock %}
 
 {% block content %}
-<section class="page-header">
+<section class="page-header page-header-image" style="background-image: url('{{ url_for('static', filename='images/landscape5.jpg') }}');">
+    <div class="page-header-overlay"></div>
     <div class="container">
         <h1 class="page-title">我的行程</h1>
         <p class="page-subtitle">管理你发布的所有旅行行程</p>
@@ -55,7 +56,6 @@
                             {{ trip.status_info.label }}
                         </span>
                         <div class="card-destination-tag">
-                            <span class="dest-icon">📍</span>
                             {{ trip.destination }}
                         </div>
                     </div>
@@ -66,15 +66,12 @@
                     </a>
                     <div class="card-meta">
                         <span class="meta-item">
-                            <span class="meta-icon">📅</span>
                             {{ trip.date }}
                         </span>
                         <span class="meta-item">
-                            <span class="meta-icon">👥</span>
                             {{ trip.current_people }}/{{ trip.people_needed }}人
                         </span>
                         <span class="meta-item">
-                            <span class="meta-icon">📝</span>
                             {{ trip.applications|length }} 人报名
                         </span>
                     </div>

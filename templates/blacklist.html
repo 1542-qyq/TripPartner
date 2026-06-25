@@ -3,7 +3,8 @@
 {% block title %}黑名单与举报 - {{ site_name }}{% endblock %}
 
 {% block content %}
-<section class="page-header">
+<section class="page-header page-header-image" style="background-image: url('{{ url_for('static', filename='images/landscape9.jpg') }}');">
+    <div class="page-header-overlay"></div>
     <div class="container">
         <h1 class="page-title">黑名单与举报</h1>
         <p class="page-subtitle">管理黑名单和查看举报记录</p>
@@ -38,7 +39,7 @@
             </div>
             {% else %}
             <div style="padding: 40px; text-align: center; background: white; border-radius: 12px;">
-                <div style="font-size: 48px; margin-bottom: 12px;">🛡️</div>
+                <div style="font-size: 48px; margin-bottom: 12px;"></div>
                 <h3 style="font-size: 16px; color: #666; margin-bottom: 8px;">黑名单为空</h3>
                 <p style="font-size: 14px; color: #999;">您还没有拉黑任何用户</p>
             </div>

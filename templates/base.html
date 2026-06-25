@@ -27,7 +27,7 @@
             <ul class="nav-menu">
                 <li><a href="{{ url_for('index') }}" class="nav-link">首页</a></li>
                 <li><a href="{{ url_for('trip_list') }}" class="nav-link">找搭子</a></li>
-                <li><a href="{{ url_for('create_trip') }}" class="nav-link nav-btn">+ 发布行程</a></li>
+                <li><a href="{{ url_for('create_trip') }}" class="nav-link">发布行程</a></li>
                 <li><a href="{{ url_for('check_application') }}" class="nav-link">查询报名</a></li>
                 {% if current_user %}
                 <li class="nav-notifications">
@@ -69,6 +69,50 @@
                 <li><a href="{{ url_for('register') }}" class="nav-link nav-btn-outline">注册</a></li>
                 {% endif %}
             </ul>
+
+            <button class="nav-toggle" id="nav-toggle" aria-label="切换菜单">
+                <span class="nav-toggle-bar"></span>
+                <span class="nav-toggle-bar"></span>
+                <span class="nav-toggle-bar"></span>
+            </button>
+        </div>
+        
+        <!-- 移动端菜单 -->
+        <div id="mobile-menu" class="mobile-menu">
+            <div class="mobile-menu-content">
+                <div class="mobile-menu-header">
+                    <a href="{{ url_for('index') }}" class="mobile-logo">
+                        <span class="logo-icon">✈</span>
+                        <span class="logo-text">{{ site_name }}</span>
+                    </a>
+                    <button class="mobile-menu-close" id="mobile-menu-close">
+                        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <line x1="18" y1="6" x2="6" y2="18"></line>
+                            <line x1="6" y1="6" x2="18" y2="18"></line>
+                        </svg>
+                    </button>
+                </div>
+                <ul class="mobile-menu-items">
+                    <li><a href="{{ url_for('index') }}" class="mobile-menu-link">首页</a></li>
+                    <li><a href="{{ url_for('trip_list') }}" class="mobile-menu-link">找搭子</a></li>
+                    <li><a href="{{ url_for('create_trip') }}" class="mobile-menu-link">发布行程</a></li>
+                    <li><a href="{{ url_for('check_application') }}" class="mobile-menu-link">查询报名</a></li>
+                    {% if current_user %}
+                    <li><a href="{{ url_for('profile') }}" class="mobile-menu-link">个人中心</a></li>
+                    <li><a href="{{ url_for('my_trips') }}" class="mobile-menu-link">我的行程</a></li>
+                    <li><a href="{{ url_for('notifications') }}" class="mobile-menu-link">消息通知</a></li>
+                    <li><a href="{{ url_for('emergency_contacts') }}" class="mobile-menu-link">紧急联系人</a></li>
+                    <li><a href="{{ url_for('blacklist') }}" class="mobile-menu-link">黑名单与举报</a></li>
+                    {% if current_user.get('gender') == '女' %}
+                    <li><a href="{{ url_for('safety_settings') }}" class="mobile-menu-link">安全设置</a></li>
+                    {% endif %}
+                    <li><a href="{{ url_for('logout') }}" class="mobile-menu-link">退出登录</a></li>
+                    {% else %}
+                    <li><a href="{{ url_for('login') }}" class="mobile-menu-link">登录</a></li>
+                    <li><a href="{{ url_for('register') }}" class="mobile-menu-link">注册</a></li>
+                    {% endif %}
+                </ul>
+            </div>
         </div>
         
         <!-- 搜索展开面板 -->
@@ -113,13 +157,6 @@
 
     <!-- 页脚 -->
     <footer class="footer">
-        <div class="footer-cta">
-            <div class="footer-cta-content">
-                <h2 class="footer-cta-title">准备好开启你的旅程了吗？</h2>
-                <p class="footer-cta-desc">加入 TripPartner，找到志同道合的旅伴，一起探索世界的美好</p>
-                <a href="{{ url_for('register') }}" class="footer-cta-btn">立即加入 →</a>
-            </div>
-        </div>
         <div class="footer-bottom">
             <div class="footer-container">
                 <div class="footer-brand">
@@ -197,6 +234,44 @@
             document.addEventListener('click', function(e) {
                 if (!searchWrapper.contains(e.target)) {
                     navbar.classList.remove('search-expanded');
+                }
+            });
+
+            const navToggle = document.getElementById('nav-toggle');
+            const mobileMenu = document.getElementById('mobile-menu');
+            const mobileMenuClose = document.getElementById('mobile-menu-close');
+            const mobileMenuLinks = document.querySelectorAll('.mobile-menu-link');
+
+            function openMobileMenu() {
+                navbar.classList.add('nav-open');
+                mobileMenu.classList.add('active');
+                document.body.style.overflow = 'hidden';
+            }
+
+            function closeMobileMenu() {
+                navbar.classList.remove('nav-open');
+                mobileMenu.classList.remove('active');
+                document.body.style.overflow = '';
+            }
+
+            navToggle.addEventListener('click', function(e) {
+                e.stopPropagation();
+                if (mobileMenu.classList.contains('active')) {
+                    closeMobileMenu();
+                } else {
+                    openMobileMenu();
+                }
+            });
+
+            mobileMenuClose.addEventListener('click', closeMobileMenu);
+
+            mobileMenuLinks.forEach(function(link) {
+                link.addEventListener('click', closeMobileMenu);
+            });
+
+            document.addEventListener('click', function(e) {
+                if (!mobileMenu.contains(e.target) && !navToggle.contains(e.target)) {
+                    closeMobileMenu();
                 }
             });
 

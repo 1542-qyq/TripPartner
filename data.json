@@ -24,7 +24,7 @@
       "gender": "男",
       "created_at": "2026-06-25",
       "is_banned": true,
-      "banned_at": "2026-06-25 15:19:40"
+      "banned_at": "2026-06-25 20:21:44"
     },
     {
       "id": 4,
@@ -42,7 +42,7 @@
       "destination": "云南大理",
       "date": "2026-07-15",
       "people_needed": 4,
-      "current_people": 2,
+      "current_people": 3,
       "description": "计划去云南大理深度游，环洱海骑行、登苍山、逛古城、体验白族文化。喜欢慢旅行、摄影的朋友一起！行程可以商量，我们是两个90后女生，性格开朗好相处。",
       "contact": "微信：xiaoli123",
       "status": "recruiting",
@@ -61,14 +61,14 @@
           "name": "p2",
           "contact": "2222",
           "message": "22222",
-          "status": "pending",
+          "status": "confirmed",
           "created_at": "2026-06-25 12:27:07"
         },
         {
           "name": "qq",
           "contact": "112233",
           "message": "",
-          "status": "pending",
+          "status": "rejected",
           "created_at": "2026-06-25 14:07:41"
         },
         {
@@ -211,15 +211,15 @@
     },
     {
       "id": 9,
-      "title": "testtrip2",
+      "title": "深圳2日游-看艺术展",
       "destination": "深圳",
       "date": "2026-06-19",
-      "people_needed": 13,
+      "people_needed": 5,
       "current_people": 2,
-      "description": "2222222",
-      "contact": "2222222",
+      "description": "速刷万象天地巨人展，毕加索、马蒂斯壁毯展，有兴趣的uu来找我！",
+      "contact": "123446789",
       "status": "recruiting",
-      "image_prompt": "深圳海边",
+      "image_prompt": "深圳艺术展",
       "creator_id": 1,
       "creator_name": "admin",
       "applications": [

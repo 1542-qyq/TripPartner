@@ -21,15 +21,12 @@
                     <h1 class="detail-title">{{ trip.title }}</h1>
                     <div class="detail-meta">
                         <span class="meta-big">
-                            <span class="meta-icon">📍</span>
                             {{ trip.destination }}
                         </span>
                         <span class="meta-big">
-                            <span class="meta-icon">📅</span>
                             {{ trip.date }}
                         </span>
                         <span class="meta-big">
-                            <span class="meta-icon">👥</span>
                             {{ trip.confirmed_count + 1 }}/{{ trip.people_needed }}人
                             <span style="font-size:13px;color:var(--gray-400);margin-left:4px;">(已确认{{ trip.confirmed_count }}人)</span>
                         </span>
@@ -203,6 +200,7 @@
 <script>
 function toggleLike(tripId) {
     {% if not current_user %}
+    alert('请先登录后再点赞');
     window.location.href = '{{ url_for("login", next=request.path) }}';
     return;
     {% endif %}
@@ -231,6 +229,7 @@ function toggleLike(tripId) {
 
 function toggleFavorite(tripId) {
     {% if not current_user %}
+    alert('请先登录后再收藏');
     window.location.href = '{{ url_for("login", next=request.path) }}';
     return;
     {% endif %}

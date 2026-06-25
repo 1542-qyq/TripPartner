@@ -8,16 +8,16 @@
 </head>
 <body>
     <!-- 后台管理顶部栏 -->
-    <nav class="navbar" style="background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);">
+    <nav class="navbar" style="background: white; border-bottom: 1px solid #f0f0f0;">
         <div class="nav-container">
             <a href="{{ url_for('index') }}" class="nav-logo">
                 <span class="logo-icon">✈</span>
-                <span class="logo-text" style="color: white;">{{ site_name }}</span>
+                <span class="logo-text" style="color: #333;">{{ site_name }}</span>
             </a>
             <ul class="nav-menu">
                 <li>
-                    <a href="{{ url_for('logout') }}" class="nav-link" style="color: white; opacity: 0.9;">
-                        <span>🏠</span> 退出后台
+                    <a href="{{ url_for('logout') }}" class="nav-link" style="color: #666;">
+                        退出后台
                     </a>
                 </li>
             </ul>
@@ -307,13 +307,75 @@
     font-size: 48px;
     margin-bottom: 16px;
 }
+@media (max-width: 768px) {
+    .admin-wrapper {
+        padding: 20px 0;
+    }
+    .admin-header-card {
+        padding: 24px;
+    }
+    .admin-header-title {
+        font-size: 24px;
+    }
+    .admin-stats-row {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 12px;
+    }
+    .admin-stat-card {
+        padding: 16px;
+    }
+    .admin-stat-number {
+        font-size: 24px;
+    }
+    .admin-tabs-bar {
+        flex-wrap: wrap;
+        gap: 4px;
+        padding: 6px;
+    }
+    .admin-tab-btn {
+        padding: 10px 16px;
+        font-size: 13px;
+    }
+    .admin-panel-box {
+        padding: 16px;
+    }
+    .admin-table-wrapper {
+        overflow-x: auto;
+    }
+    .admin-table-modern th,
+    .admin-table-modern td {
+        padding: 12px 8px;
+        font-size: 12px;
+    }
+    .admin-report-desc {
+        display: none;
+    }
+    .admin-report-actions {
+        flex-direction: column;
+        gap: 6px;
+    }
+    .admin-btn {
+        padding: 6px 12px;
+        font-size: 12px;
+        width: 100%;
+        text-align: center;
+    }
+}
+@media (max-width: 640px) {
+    .admin-stats-row {
+        grid-template-columns: 1fr;
+    }
+    .admin-header-subtitle {
+        font-size: 14px;
+    }
+}
 </style>
 
 <section class="admin-wrapper">
     <div class="container">
         <!-- 头部卡片 -->
         <div class="admin-header-card">
-            <h1 class="admin-header-title">🔧 管理后台</h1>
+            <h1 class="admin-header-title">管理后台</h1>
             <p class="admin-header-subtitle">管理所有行程、用户和举报申请</p>
         </div>
 
@@ -370,7 +432,7 @@
                         <td style="color: #888; font-size: 13px;">#{{ trip.id }}</td>
                         <td>
                             <div class="admin-trip-title">{{ trip.title }}</div>
-                            <div class="admin-trip-meta">📍 {{ trip.destination }}</div>
+                            <div class="admin-trip-meta">{{ trip.destination }}</div>
                             {% if trip.applications %}
                             <div class="admin-applications-box">
                                 {% for app in trip.applications %}
@@ -451,7 +513,7 @@
                     <tr>
                         <td style="color: #888; font-size: 13px;">#{{ user.id }}</td>
                         <td>
-                            <a href="{{ url_for('organizer', user_id=user.id) }}" target="_blank" class="admin-user-link">{{ user.username }}</a>
+                            <a href="{{ url_for('admin_user_detail', user_id=user.id) }}" class="admin-user-link">{{ user.username }}</a>
                         </td>
                         <td>{{ user.email }}</td>
                         <td>{{ user.gender or '—' }}</td>
@@ -469,7 +531,9 @@
                                 <button type="submit" class="admin-btn admin-btn-danger" onclick="return confirm('确定要拉黑用户「{{ user.username }}」并删除其所有行程吗？')">拉黑</button>
                             </form>
                             {% else %}
-                            <span style="color: #888; font-size: 13px;">已处理</span>
+                            <form action="{{ url_for('admin_unban_user', user_id=user.id) }}" method="post" style="display: inline;">
+                                <button type="submit" class="admin-btn admin-btn-primary" onclick="return confirm('确定要解除对用户「{{ user.username }}」的拉黑吗？')">解除拉黑</button>
+                            </form>
                             {% endif %}
                         </td>
                     </tr>
@@ -510,7 +574,7 @@
                         </td>
                         <td>
                             {% if report.to_user %}
-                            <a href="{{ url_for('organizer', user_id=report.to_user.id) }}" target="_blank" class="admin-user-link">{{ report.to_user.username }}</a>
+                            <a href="{{ url_for('admin_user_detail', user_id=report.to_user.id) }}" class="admin-user-link">{{ report.to_user.username }}</a>
                             {% else %}
                             <span style="color: #888;">用户已删除</span>
                             {% endif %}
@@ -534,7 +598,7 @@
                         <td style="font-size: 13px; color: #888;">{{ report.created_at }}</td>
                         <td>
                             <div class="admin-report-actions">
-                                <a href="{{ url_for('organizer', user_id=report.to_user.id) }}" target="_blank" class="admin-btn admin-btn-secondary">查看主页</a>
+                                <a href="{{ url_for('admin_user_detail', user_id=report.to_user.id) }}" class="admin-btn admin-btn-secondary">查看详情</a>
                                 {% if report.status == 'pending' %}
                                 <form action="{{ url_for('admin_update_report_status', report_id=report.id) }}" method="post" style="display: inline;">
                                     <input type="hidden" name="status" value="resolved">

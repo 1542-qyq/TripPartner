@@ -72,24 +72,21 @@
                     <span class="status-pill status-{{ trip.status_info.color }}">
                         {{ trip.status_info.label }}
                     </span>
-                    <div class="card-destination-tag">
-                        <span class="dest-icon">📍</span>
-                        {{ trip.destination }}
-                    </div>
                 </div>
                 <div class="card-body">
                     <h3 class="card-title">{{ trip.title }}</h3>
                     <div class="card-meta">
+                        <div class="card-destination-tag">
+                            {{ trip.destination }}
+                        </div>
                         <span class="meta-item">
-                            <span class="meta-icon">📅</span>
                             {{ trip.date }}
                         </span>
                         <span class="meta-item">
-                            <span class="meta-icon">👥</span>
                             {{ trip.current_people }}/{{ trip.people_needed }}人
                         </span>
                     </div>
-                    <p class="card-desc">{{ trip.description[:60] }}{% if trip.description|length > 60 %}...{% endif %}</p>
+                    <div class="card-desc-tooltip">{{ trip.description }}</div>
                     <div class="card-organizer card-organizer-clickable" onclick="event.stopPropagation(); window.location.href='{{ url_for('organizer', user_id=trip.creator_id) }}'">
                         <div class="card-organizer-avatar">{{ trip.creator_name[0]|upper }}</div>
                         <div class="card-organizer-info">
@@ -132,7 +129,6 @@
             </div>
             <div class="feature-card">
                 <div class="feature-icon-wrap">
-                    <span class="feature-icon">🛡️</span>
                 </div>
                 <h3 class="feature-title">安全可靠</h3>
                 <p class="feature-desc">真实用户审核，多重安全保障，让你的旅行更安心</p>
