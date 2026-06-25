@@ -6,7 +6,7 @@ from urllib.parse import quote
 
 # 初始化 Flask 应用
 app = Flask(__name__)
-app.secret_key = 'trippartner_secret_key_2024'
+app.secret_key = os.environ.get('SECRET_KEY', 'trippartner_secret_key_2024')
 
 # 数据文件路径
 DATA_FILE = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data.json')
@@ -1860,4 +1860,6 @@ def inject_globals():
 # 4. 管理后台访问：http://127.0.0.1:5000/admin?key=admin123
 # 5. 默认测试账号：admin / admin123
 if __name__ == '__main__':
-    app.run(debug=True, host='0.0.0.0', port=5000)
+    port = int(os.environ.get('PORT', 5000))
+    debug = os.environ.get('FLASK_DEBUG', '0') == '1'
+    app.run(debug=debug, host='0.0.0.0', port=port)
